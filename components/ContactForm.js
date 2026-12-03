@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { site } from "../data/site";
 
+// Your Formspree form address. Messages are sent to the email you used on formspree.io
+const FORM_ENDPOINT = "https://formspree.io/f/xnpdeezd";
+
 const emptyForm = {
   name: "",
   email: "",
@@ -44,8 +47,7 @@ export default function ContactForm() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
-    if (!accessKey) {
+    if (!FORM_ENDPOINT) {
       openEmailApp();
       return;
     }
@@ -53,23 +55,19 @@ export default function ContactForm() {
     setStatus("sending");
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
+      const response = await fetch(FORM_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          access_key: accessKey,
-          subject: `New Website Project Request - ${form.name.trim()}`,
-          from_name: "Portfolio Website",
           name: form.name.trim(),
-          email: form.email.trim(), // lets you hit Reply to answer the client
+          email: form.email.trim(), // Formspree uses this as the reply-to address
           phone: form.phone.trim() || "Not provided",
           message: form.message.trim(),
+          _subject: `New Website Project Request - ${form.name.trim()}`,
         }),
       });
 
-      const result = await response.json();
-
-      if (result.success) {
+      if (response.ok) {
         setStatus("success");
         setForm(emptyForm);
       } else {

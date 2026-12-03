@@ -4,6 +4,8 @@ import Reveal from "../../components/Reveal";
 import SocialLinks from "../../components/SocialLinks";
 import ContactForm from "../../components/ContactForm";
 
+const FORM_ENDPOINT = "https://formspree.io/f/xnpdeezd";
+
 export const metadata = { title: "Contact" };
 
 export default function ContactPage() {
